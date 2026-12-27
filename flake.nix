@@ -16,10 +16,6 @@
     areofyl-fetch.url = "github:areofyl/fetch";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
 
-    disko = {
-      url = "github:nix-community/disko/latest";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -30,16 +26,14 @@
       noctalia-greeter,
       areofyl-fetch,
       zen-browser,
-      disko,
       ...
     }@inputs:
     {
-      nixosConfigurations.schizopad = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit inputs; };
         modules = [
           ./configuration.nix
-          disko.nixosModules.disko
         ];
       };
     };

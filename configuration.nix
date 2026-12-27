@@ -25,13 +25,15 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ./disko.nix
     ./default/xdg.nix
     inputs.noctalia-greeter.nixosModules.default
   ];
 
   # Allow non-FOSS
   nixpkgs.config.allowUnfree = true;
+
+  # Required for some app (?)
+  programs.nix-ld.enable = true;
 
   # Systemd-boot
   boot.loader.systemd-boot.enable = true;
@@ -44,10 +46,13 @@ in
   # Firmware idling bug fix
   boot.kernelParams = [ "intel_idle.max_cstate=2" ];
 
-  # Enable hhardware graphics acceleration
+  # Enable hardware graphics acceleration
   hardware.graphics.enable = true;
 
-  programs.noctalia-greeter = {
+  services.displayManager.defaultSession = "niri";
+
+  services.displayManager.noctalia-greeter = {
+    passwordless-sync-users = [ "ekrlstd" ];
     enable = true;
     settings = {
       keyboard = {
@@ -56,7 +61,6 @@ in
       };
     };
   };
-  services.displayManager.defaultSession = "niri";
 
   # Clean up old systems
   nix.gc = {
@@ -67,7 +71,7 @@ in
 
   # Network
   networking.networkmanager.enable = true;
-  networking.hostName = "schizopad";
+  networking.hostName = "nixos";
 
   # Internationalization
   time.timeZone = "Europe/Amsterdam";
@@ -121,7 +125,7 @@ in
   services.upower.enable = true;
 
   # User account
-  users.users.wef = {
+  users.users.ekrlstd = {
     isNormalUser = true;
     extraGroups = [
       "wheel"
@@ -137,6 +141,18 @@ in
       tree
     ];
   };
+
+  # Security (doas)
+  security.sudo.enable = false;
+
+  security.doas.enable = true;
+  security.doas.extraRules = [
+    {
+      users = [ "ekrlstd" ];
+      keepEnv = true;
+      persist = true;
+    }
+  ];
 
   # App enables
   programs.niri.enable = true;
@@ -163,6 +179,8 @@ in
     partOf = [ "graphical-session.target" ];
     path = [
       # systemd appends /bin and /sbin to each entry, so pass the base dir.
+      # wrappers first: greeter sync needs the setuid pkexec
+      "/run/wrappers"
       "/run/current-system/sw"
     ];
     serviceConfig = {
@@ -198,6 +216,8 @@ in
     vscode-langservers-extracted
     jdk21
     gcc
+    python3 # used by noctalia's obsidian theme script
+    jq # used by noctalia's fastfetch theme script
     # system stuff
     colloid-icon-theme
     breezexBlack
@@ -221,6 +241,7 @@ in
     mpv
     localsendGtk
     kitty
+    alacritty
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
     neovim
     nautilus
@@ -239,6 +260,7 @@ in
     inputs.noctalia.packages."${pkgs.stdenv.hostPlatform.system}".default
     discord-ptb
     rsync
+    playerctl
   ];
 
   # Fonts
@@ -276,6 +298,7 @@ in
       commit.gpgsign = true;
       init.defaultBranch = "main";
       pull.rebase = true;
+      safe.directory = "/etc/nixos";
       core.editor = "nvim";
     };
     lfs.enable = true;
@@ -283,7 +306,7 @@ in
 
   # /etc/nixos ownership
   systemd.tmpfiles.rules = [
-    "Z /etc/nixos 0755 wef users - -"
+    "Z /etc/nixos 0755 ekrlstd users - -"
   ];
 
   system.stateVersion = "26.05";
