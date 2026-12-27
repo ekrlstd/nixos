@@ -251,6 +251,9 @@ in
     gcc
     python3 # used by noctalia's obsidian theme script
     jq # used by noctalia's fastfetch theme script
+    typst
+    tinymist # optional: language server for editor support and live preview
+    typstyle # optional: formatter
     # system
     colloid-icon-theme
     breezexBlack
@@ -307,6 +310,7 @@ in
     nerd-fonts.iosevka
     font-awesome
     inter
+    roboto # for resumes
   ];
 
   nix.settings.experimental-features = [
