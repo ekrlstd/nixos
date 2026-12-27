@@ -22,6 +22,9 @@ let
   # Custom BreezeX Black Cursors
   breezexBlack = pkgs.callPackage ./pkgs/breezex-black.nix { };
 
+  # Custom BreezeX Black Cursors
+  nmtuiGo = pkgs.callPackage ./pkgs/nmtui-go.nix { };
+
   # niri without the "import-environment is deprecated" message at login
   niriQuiet = pkgs.symlinkJoin {
     name = "niri-quiet";
@@ -288,6 +291,7 @@ in
     discord-ptb
     rsync
     playerctl
+    nmtuiGo
     # work
     uv
     fnm
