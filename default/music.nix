@@ -50,6 +50,24 @@ in
 {
   environment.systemPackages = [ reaperMusic ];
 
+  # UMC202HD: becomes the default speaker and mic when plugged in
+  services.pipewire.wireplumber.extraConfig."51-umc202hd"."monitor.alsa.rules" = [
+    {
+      # Without this it stays switched off: "pro-audio" is never chosen by itself
+      matches = [ { "device.name" = "~alsa_card.usb-BEHRINGER_UMC202HD.*"; } ];
+      actions.update-props."device.profile" = "pro-audio";
+    }
+    {
+      matches = [ { "node.name" = "~alsa_(output|input).usb-BEHRINGER_UMC202HD.*"; } ];
+      actions.update-props = {
+        "node.description" = "UMC202HD";
+        "audio.position" = "FL,FR";
+        "priority.session" = 3000;
+        "priority.driver" = 3000;
+      };
+    }
+  ];
+
   # Fixed path for REAPER's plugin settings, so updates never break it
   environment.etc."reaper-plugins".source = "${plugins}/lib";
 }
