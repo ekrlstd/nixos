@@ -186,6 +186,7 @@ in
   programs.niri.enable = true;
   programs.niri.package = niriQuiet;
   programs.fish.enable = true;
+  programs.fish.useBabelfish = true; # faster shell startup
   programs.neovim = {
     enable = true;
     defaultEditor = true;
