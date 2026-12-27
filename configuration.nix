@@ -153,6 +153,9 @@ in
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
 
+  # Firmware updates (fwupdmgr)
+  services.fwupd.enable = true;
+
   # User account
   users.users.ekrlstd = {
     isNormalUser = true;
