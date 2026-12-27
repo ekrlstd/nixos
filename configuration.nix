@@ -21,6 +21,21 @@ let
 
   # Custom BreezeX Black Cursors
   breezexBlack = pkgs.callPackage ./pkgs/breezex-black.nix { };
+
+  # niri without the "import-environment is deprecated" message at login
+  niriQuiet = pkgs.symlinkJoin {
+    name = "niri-quiet";
+    paths = [ pkgs.niri ];
+    postBuild = ''
+      rm "$out/bin/niri-session"
+      substitute ${pkgs.niri}/bin/niri-session "$out/bin/niri-session" \
+        --replace-fail "systemctl --user import-environment" \
+                       "systemctl --user import-environment 2>/dev/null"
+      chmod +x "$out/bin/niri-session"
+    '';
+    passthru = pkgs.niri.passthru;
+    inherit (pkgs.niri) meta version;
+  };
 in
 {
   imports = [
@@ -156,6 +171,7 @@ in
 
   # App enables
   programs.niri.enable = true;
+  programs.niri.package = niriQuiet;
   programs.fish.enable = true;
   programs.neovim = {
     enable = true;
@@ -227,7 +243,6 @@ in
     git
     zoxide
     starship
-    niri
     xwayland-satellite
     bluez
     xdg-desktop-portal
