@@ -44,6 +44,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./default/xdg.nix
+    ./default/music.nix
     inputs.noctalia-greeter.nixosModules.default
   ];
 
