@@ -49,6 +49,16 @@ in
 
   # Required for some app (?)
   programs.nix-ld.enable = true;
+  # Extra libraries for prebuilt Python packages (opencv)
+  programs.nix-ld.libraries = with pkgs; [
+    libGL
+    glib
+    libx11
+    libxext
+    libxcb
+    libsm
+    libice
+  ];
 
   # Systemd-boot
   boot.loader.systemd-boot.enable = true;
@@ -179,6 +189,9 @@ in
   };
   services.sslh.enable = true;
 
+  services.tailscale.enable = true;
+  services.tailscale.extraSetFlags = [ "--operator=ekrlstd" ];
+
   # Dark mode
   programs.dconf.enable = true;
   systemd.user.services.dconf-dark-mode = {
@@ -234,7 +247,7 @@ in
     gcc
     python3 # used by noctalia's obsidian theme script
     jq # used by noctalia's fastfetch theme script
-    # system stuff
+    # system
     colloid-icon-theme
     breezexBlack
     phinger-cursors
@@ -252,11 +265,11 @@ in
     wl-clipboard
     zip
     unzip
-    # my stuff
+    fzf
+    # personal
     mpv
     localsendGtk
     kitty
-    alacritty
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
     neovim
     nautilus
@@ -267,7 +280,6 @@ in
     btop
     zathura
     tmux
-    opencode
     hyprpicker
     yazi
     fastfetch
@@ -276,6 +288,11 @@ in
     discord-ptb
     rsync
     playerctl
+    # work
+    uv
+    fnm
+    google-cloud-sdk
+    firebase-tools
   ];
 
   # Fonts
